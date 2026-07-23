@@ -1,0 +1,1434 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#8b5e34">
+<title>Referenzbibliothek</title>
+<style>
+  :root {
+    --bg: #f6f1e7;
+    --bg-card: #fffdf7;
+    --bg-sidebar: #efe7d8;
+    --text: #2e2418;
+    --text-soft: #6f6353;
+    --accent: #8b5e34;
+    --accent-soft: #c9a87c;
+    --border: #ddd2bf;
+    --chip-bg: #ece2cf;
+    --mark: #f5d98a;
+    --shadow: 0 1px 3px rgba(60,45,20,.12);
+  }
+  [data-theme="dark"] {
+    --bg: #201b14;
+    --bg-card: #2a241b;
+    --bg-sidebar: #262019;
+    --text: #ece4d6;
+    --text-soft: #a89a84;
+    --accent: #d4a866;
+    --accent-soft: #8b6a42;
+    --border: #3d3427;
+    --chip-bg: #38301f;
+    --mark: #7a5d1e;
+    --shadow: 0 1px 3px rgba(0,0,0,.4);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { height: 100%; }
+  body {
+    font-family: Georgia, 'Times New Roman', serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.65;
+    height: 100%;
+  }
+  button, input { font-family: 'Segoe UI', system-ui, sans-serif; }
+
+  /* ---------- Header ---------- */
+  header {
+    position: sticky; top: 0; z-index: 20;
+    background: var(--bg-card);
+    border-bottom: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    padding: 10px 16px;
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  }
+  header h1 {
+    font-size: 1.15rem; font-weight: 700; cursor: pointer;
+    display: flex; align-items: center; gap: 8px; white-space: nowrap;
+  }
+  header h1 .logo { font-size: 1.3rem; }
+  #search {
+    flex: 1; min-width: 140px; max-width: 420px;
+    padding: 8px 12px; font-size: .95rem;
+    border: 1px solid var(--border); border-radius: 20px;
+    background: var(--bg); color: var(--text); outline: none;
+  }
+  #search:focus { border-color: var(--accent-soft); }
+  #themeBtn {
+    border: 1px solid var(--border); background: var(--bg);
+    color: var(--text); border-radius: 50%;
+    width: 38px; height: 38px; font-size: 1.05rem; cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  /* ---------- Layout ---------- */
+  .layout { display: flex; max-width: 1200px; margin: 0 auto; min-height: calc(100% - 60px); }
+  nav.sidebar {
+    width: 290px; flex-shrink: 0;
+    background: var(--bg-sidebar);
+    border-right: 1px solid var(--border);
+    padding: 18px 14px 40px;
+  }
+  nav.sidebar .cat { margin-bottom: 18px; }
+  nav.sidebar .cat-title {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    font-size: .72rem; font-weight: 700; letter-spacing: .08em;
+    text-transform: uppercase; color: var(--text-soft);
+    margin: 0 8px 6px;
+  }
+  nav.sidebar a {
+    display: block; padding: 7px 10px; border-radius: 8px;
+    color: var(--text); text-decoration: none; font-size: .92rem;
+    line-height: 1.35; margin-bottom: 2px;
+  }
+  nav.sidebar a .author { display: block; font-size: .78rem; color: var(--text-soft); font-style: italic; }
+  nav.sidebar a:hover { background: var(--chip-bg); }
+  nav.sidebar a.active { background: var(--accent); color: #fff; }
+  nav.sidebar a.active .author { color: rgba(255,255,255,.75); }
+
+  main { flex: 1; padding: 26px 30px 70px; min-width: 0; }
+
+  /* ---------- Home cards ---------- */
+  .home-intro { color: var(--text-soft); margin-bottom: 24px; font-style: italic; }
+  .cat-section { margin-bottom: 30px; }
+  .cat-section h2 {
+    font-size: 1.05rem; color: var(--accent);
+    border-bottom: 2px solid var(--accent-soft);
+    padding-bottom: 4px; margin-bottom: 14px;
+  }
+  .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
+  .card {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 14px 16px; cursor: pointer;
+    box-shadow: var(--shadow); transition: transform .12s ease;
+  }
+  .card:hover { transform: translateY(-2px); border-color: var(--accent-soft); }
+  .card .icon { font-size: 1.4rem; }
+  .card h3 { font-size: 1rem; margin: 6px 0 2px; line-height: 1.3; }
+  .card .author { font-size: .82rem; color: var(--text-soft); font-style: italic; }
+  .card p { font-size: .85rem; color: var(--text-soft); margin-top: 6px; font-family: 'Segoe UI', system-ui, sans-serif; line-height: 1.45; }
+
+  /* ---------- Search results ---------- */
+  .result {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: 10px; padding: 12px 16px; margin-bottom: 10px; cursor: pointer;
+  }
+  .result:hover { border-color: var(--accent-soft); }
+  .result h3 { font-size: .98rem; }
+  .result .snippet { font-size: .85rem; color: var(--text-soft); font-family: 'Segoe UI', system-ui, sans-serif; margin-top: 4px; }
+  .result mark, .snippet mark { background: var(--mark); color: inherit; border-radius: 3px; padding: 0 2px; }
+  .no-results { color: var(--text-soft); font-style: italic; }
+
+  /* ---------- Note view ---------- */
+  .backlink {
+    display: inline-block; margin-bottom: 18px;
+    font-family: 'Segoe UI', system-ui, sans-serif; font-size: .85rem;
+    color: var(--accent); text-decoration: none; cursor: pointer;
+    border: 1px solid var(--border); border-radius: 16px;
+    padding: 5px 14px; background: var(--bg-card);
+  }
+  .backlink:hover { border-color: var(--accent-soft); }
+  article { max-width: 760px; }
+  article h1 { font-size: 1.7rem; line-height: 1.25; margin-bottom: 14px; color: var(--accent); }
+  article h2 { font-size: 1.25rem; margin: 26px 0 10px; padding-bottom: 4px; border-bottom: 1px solid var(--border); }
+  article h3 { font-size: 1.08rem; margin: 20px 0 8px; }
+  article h4 { font-size: .98rem; margin: 16px 0 6px; color: var(--text-soft); }
+  article p { margin: 10px 0; }
+  article ul, article ol { margin: 10px 0 10px 24px; }
+  article li { margin: 4px 0; }
+  article li ul, article li ol { margin: 4px 0 4px 22px; }
+  article blockquote {
+    border-left: 4px solid var(--accent-soft);
+    background: var(--bg-card);
+    margin: 14px 0; padding: 10px 16px;
+    font-style: italic; border-radius: 0 8px 8px 0;
+  }
+  article hr { border: none; border-top: 1px solid var(--border); margin: 24px 0; }
+  article code {
+    font-family: Consolas, monospace; font-size: .88em;
+    background: var(--chip-bg); padding: 1px 5px; border-radius: 4px;
+  }
+  article table {
+    border-collapse: collapse; margin: 14px 0; width: 100%;
+    font-size: .9rem; font-family: 'Segoe UI', system-ui, sans-serif;
+  }
+  article .table-wrap { overflow-x: auto; }
+  article th, article td { border: 1px solid var(--border); padding: 7px 10px; text-align: left; vertical-align: top; }
+  article th { background: var(--chip-bg); }
+  article a.wiki {
+    color: var(--accent); text-decoration: none; border-bottom: 1px dashed var(--accent-soft); cursor: pointer;
+  }
+  article a.wiki:hover { border-bottom-style: solid; }
+  article span.wiki-dead { color: var(--text-soft); border-bottom: 1px dotted var(--text-soft); cursor: help; }
+  article a.ext { color: var(--accent); }
+  .tagline { margin: 14px 0; }
+  .tag-chip {
+    display: inline-block; background: var(--chip-bg); color: var(--text-soft);
+    font-family: 'Segoe UI', system-ui, sans-serif; font-size: .78rem;
+    border-radius: 12px; padding: 2px 10px; margin: 2px 4px 2px 0;
+  }
+  .checkbox-li { list-style: none; margin-left: -20px; }
+
+  /* ---------- Mobile ---------- */
+  @media (max-width: 800px) {
+    nav.sidebar { display: none; }
+    main { padding: 18px 16px 60px; }
+    article h1 { font-size: 1.4rem; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1 onclick="go(null)"><span class="logo">📚</span> Referenzbibliothek</h1>
+  <input id="search" type="search" placeholder="Suchen …" autocomplete="off">
+  <button id="themeBtn" title="Hell/Dunkel umschalten">🌓</button>
+</header>
+<div class="layout">
+  <nav class="sidebar" id="sidebar"></nav>
+  <main id="main"></main>
+</div>
+
+<script>
+/* ============================================================
+   Inhalte — 1:1 aus Second Brain / 30 - Ressourcen / Referenzbibliothek
+   Stand: 23.07.2026
+   ============================================================ */
+const CATEGORIES = [
+  { id: "management", label: "Management & Führung", icon: "🧭" },
+  { id: "handball",   label: "Handball & Sportpsychologie", icon: "🤾" },
+  { id: "fitness",    label: "Fitness & Eigentraining", icon: "💪" },
+  { id: "zitate",     label: "Zitate", icon: "❝" }
+];
+
+const NOTES = [
+{
+  id: "Drucker - Managementphilosophie",
+  title: "Managementphilosophie",
+  author: "Peter F. Drucker",
+  category: "management",
+  icon: "🧭",
+  desc: "MbO, Wirksamkeit vor Effizienz, Knowledge Worker",
+  md: `# Peter F. Drucker – Managementphilosophie
+
+**Quelle:** Chat-Zusammenfassung vom 03.07.2026 (Inbox, verarbeitet 2026-07-04)
+
+---
+
+## Wer war Drucker?
+
+- Österreichisch-amerikanischer Management-Theoretiker (1909–2005)
+- Oft als „Vater des modernen Managements" bezeichnet
+- Autor zahlreicher einflussreicher Bücher, Professor und Berater
+
+### Kernbeiträge
+
+- **Management by Objectives (MbO)** – revolutionäres Konzept der Zielvereinbarung
+- **The Practice of Management** (1954) – Klassiker der Managementlehre
+- Konzepte wie „Knowledge Worker" und Innovation
+
+---
+
+## Druckers Managementphilosophie
+
+### Management als liberale Kunst
+- Management ist nicht reine Technik oder Wissenschaft
+- Einbeziehung von Verantwortung, Ethik und humanistischen Werten
+- Fokus auf Menschen, Gesellschaft und Sinn – nicht nur Profite
+
+### Management by Objectives (MbO)
+- Klare, messbare und zeitgebundene Ziele definieren
+- **Partizipation:** Mitarbeiter in Zielsetzung einbeziehen (nicht von oben diktieren)
+- Regelmäßiges Feedback statt nur Jahreskontrollen
+- **Fokus auf Ergebnisse**, nicht auf Aktivitäten oder Arbeitsstunden
+
+### Der Mensch im Mittelpunkt
+- Menschen sind das wertvollste Kapital eines Unternehmens
+- Entwicklung und Potenzialentfaltung zentral
+- Sinnvolle Arbeit und Anerkennung wichtiger als reines Einkommen
+
+### Innovation und Wandel
+- Kontinuierliche Erneuerung und Innovation notwendig
+- Wandel sollte proaktiv gestaltet werden, nicht reaktiv
+- Warnung vor Disruption durch neue Technologien
+
+### Wirksamkeit (Effectiveness) vor Effizienz (Efficiency)
+- **„Die richtigen Dinge tun"** > **„Dinge richtig tun"**
+- Ein ineffizientes Unternehmen kann erfolgreich sein, wenn es effektiv ist
+- Ein effizientes Unternehmen, das am Ziel vorbeizielt, wird scheitern
+
+### Wissen und Knowledge Worker
+- Frühe Erkenntnis: Arbeitswelt verlagert sich von Hand- zu Wissensarbeit
+- Knowledge Worker benötigen andere Führungsmethoden
+- Sie brauchen: Autonomie, Sinn, intellektuelle Herausforderung
+
+### Gesellschaftliche Verantwortung
+- Unternehmensführung hat soziale Verantwortung
+- Wirtschaft sollte zum Wohlstand aller beitragen
+- Das Unternehmen ist Teil der Gesellschaft
+
+### Dezentralisierung und Delegation
+- Entscheidungen dort treffen, wo beste Informationen vorhanden sind
+- Vertrauen in Mitarbeiter durch Kompetenzdelegation
+- Flache Hierarchien effizienter als zentrale Kontrolle
+
+### Charakteristisches Zitat
+> "Management is doing things right; leadership is doing the right things."
+
+### Aktualität heute
+- Agile Methoden basieren auf Druckers Ideen
+- OKRs (Objectives and Key Results) direkt von MbO beeinflusst
+- Purpose-driven Management und Mitarbeiterentwicklung zeitlos
+
+---
+
+## Autoren als Entscheidungsgrundlage für Projekte
+
+**Frage:** Können Bücher/Autoren als primäre Wissensgrundlage für Projekte dienen?
+
+- **Möglich:** Referenz pro Konversation festlegen; Memory speichert Präferenz („Drucker-Perspektive"), aber nicht Buch-Wissen selbst
+- **Nicht möglich:** Bücher als private Wissensdatenbank hochladen, dauerhafte Indexierung, RAG-System
+- **Empfohlen:** Kernideen als Projekt-Setup, strukturierte Zusammenfassungen (wie diese Notiz), Memory für Grundpräferenzen
+
+→ Siehe auch [[Malik - Führen Leisten Leben]]
+
+## Nächste Schritte
+
+- [ ] Buchkarte zu Drucker erstellen (analog zur Malik-Buchkarte)
+
+Tags: #management #drucker #mbo #referenzbibliothek`
+},
+{
+  id: "Malik - Führen Leisten Leben",
+  title: "Führen, Leisten, Leben",
+  author: "Fredmund Malik",
+  category: "management",
+  icon: "🧭",
+  desc: "Die sechs Grundsätze wirksamer Führung, Aufgaben und Werkzeuge",
+  md: `# Fredmund Malik – „Führen, Leisten, Leben"
+
+**Quelle:** Gesprächszusammenfassung vom 03.07.2026 (Inbox, verarbeitet 2026-07-04)
+**Verlag:** Campus Verlag, erstmals 2000
+
+---
+
+## Kernthesen des Buches
+
+- Management ist ein erlernbarer Beruf, kein angeborenes Talent
+- Oberstes Ziel guter Führung ist **Wirksamkeit** – nicht Charisma oder Stil
+- Malik kritisiert den amerikanisch geprägten Leadership-Hype (Visionen, Shareholder-Value-Denken)
+- Starker intellektueller Bezug auf **Peter Drucker** → [[Drucker - Managementphilosophie]]
+- Verbindung von Management mit **Kybernetik und Systemdenken**
+- Aufbau auf St. Galler Management-Modell
+
+---
+
+## Die sechs Grundsätze wirksamer Führung
+
+### 1. Orientierung am Ergebnis (Resultatorientierung)
+Führungskräfte fokussieren sich auf tatsächlich erreichte Ergebnisse – nicht auf Aktivität oder gute Absichten. Entscheidend ist, was am Ende wirklich erreicht wurde.
+
+### 2. Beitrag zum Ganzen
+Wirksame Führungskräfte fragen ständig: *„Was ist mein Beitrag zum Erfolg der gesamten Organisation?"* Bereichsdenken und Eigennutz sind Zeichen schwacher Führung.
+
+### 3. Konzentration auf Weniges
+Malik nennt diesen Grundsatz den wichtigsten überhaupt. Wer alles gleichzeitig tut, erreicht nichts wirklich. Konsequente Prioritätensetzung und das Nein-Sagen zu Unwichtigem sind entscheidend.
+
+### 4. Stärken nutzen
+Gute Führung erkennt und nutzt die Stärken von Menschen – die eigenen und die der Mitarbeitenden. Leistung wird auf Stärken aufgebaut, nicht durch Bekämpfung von Schwächen.
+→ Vertiefung mit Handball-Anwendung: [[Malik - Stärken nutzen (Anwendung Handball)]]
+
+### 5. Vertrauen
+Ohne gegenseitiges Vertrauen funktioniert keine Organisation dauerhaft. Vertrauen entsteht durch Verlässlichkeit, Ehrlichkeit und Integrität – nicht durch Sympathie. Es ist eine harte Managementbedingung.
+
+### 6. Positiv denken
+Kein naiver Optimismus, sondern eine konstruktive Grundhaltung: Chancen sehen, Probleme als lösbar betrachten, Fokus auf das Machbare (Chancenorientierung).
+
+---
+
+## 5 Aufgaben der Führung
+
+- Für Ziele sorgen
+- Organisieren
+- Entscheiden
+- Kontrollieren
+- Menschen entwickeln und fördern
+
+## Werkzeuge der Führung
+
+- Sitzungen (Effizienz-Killerpotenzial)
+- Berichte & Informationen
+- Sprache und Kommunikation
+- Job Design & Stellengestaltung
+
+## Haltung & Menschenbild
+
+- Respekt, kein Manipulationsansatz
+- Nüchterner Realismus
+- Verantwortung als nicht-delegierbare Führungspflicht
+
+---
+
+## Zugehörige Materialien
+
+- PowerPoint-Präsentation \`Malik_Fuehrungsgrundsaetze.pptx\` (8 Folien, Navy/Gold-Design „Midnight Executive"): Titelfolie, 6 Inhaltsfolien (je Grundsatz mit Tagline, Kernzitat, drei Kernaussagen), Abschlussfolie
+- Interaktive Buchkarte als React-Artifact (\`malik-fuehren-leisten-leben.jsx\`)
+
+## Persönliche Notizen *(offen – selbst ergänzen)*
+
+- Prägende Stellen im Buch
+- Anwendung in Verwaltung und Handball-Coaching
+- Querverbindungen zu anderen Büchern
+- Kritische Anmerkungen
+
+## Fazit
+
+Maliks Grundsätze sind **charakterunabhängig, universell anwendbar und erlernbar**. Sie bilden den Kern professionellen Managements – unabhängig von Branche, Hierarchiestufe oder Persönlichkeit.
+
+Tags: #buch #management #führung #malik #referenzbibliothek`
+},
+{
+  id: "Malik - Stärken nutzen (Anwendung Handball)",
+  title: "Stärken nutzen (Anwendung Handball)",
+  author: "Fredmund Malik — Vertiefung",
+  category: "management",
+  icon: "🧭",
+  desc: "Vertiefung Grundsatz 4 mit Übertragung auf Positionsbesetzung und Training",
+  md: `# Malik – Grundsatz „Stärken nutzen" (Vertiefung + Handball-Anwendung)
+
+**Quelle:** Inbox-Notiz vom 12.07.2026
+**Bezug:** [[Malik - Führen Leisten Leben]] — einer der sechs Grundsätze wirksamer Führung (Grundsatz 4)
+
+---
+
+## Die Kernidee
+
+Wirksame Führungskräfte konzentrieren sich auf die vorhandenen Stärken ihrer Mitarbeiter – nicht auf deren Schwächen. Viele Organisationen stecken enorm viel Energie in die Beseitigung von Schwächen. Das Ergebnis ist bestenfalls Mittelmäßigkeit: Aus Schwächen werden selten Stärken, sondern höchstens weniger ausgeprägte Schwächen.
+
+## Die praktischen Konsequenzen
+
+### 1. Aufgaben und Menschen zusammenbringen
+Die zentrale Führungsaufgabe ist, Menschen so einzusetzen, dass ihre Stärken zur Geltung kommen – Aufgaben passend zu den Stärken zuschneiden, nicht umgekehrt.
+
+### 2. Schwächen ignorieren, sofern irrelevant
+Schwächen sind nur dann wichtig, wenn sie die Nutzung der Stärken behindern oder für die konkrete Aufgabe relevant sind. Ansonsten macht man sie durch Organisation und Teamzusammensetzung bedeutungslos.
+
+### 3. Spitzenleistung entsteht nur aus Stärken
+Wer bereits gut in etwas ist, kann dort mit vergleichsweise wenig Aufwand exzellent werden – das ist der Hebel für echte Leistung.
+
+---
+
+## Übertragung auf das Handballtraining
+
+### Positionen nach Stärken besetzen, nicht nach Lücken
+Nicht fragen „Wo fehlt uns jemand?", sondern „Wo kommt die Stärke dieses Spielers am besten zur Geltung?" Der wurfstarke, aber langsamere Spieler gehört in den Rückraum – nicht auf Außen, nur weil dort gerade jemand fehlt.
+
+### Trainingszeit auf Stärken konzentrieren
+Wer einen guten Sprungwurf hat, sollte diesen perfektionieren, statt die Hälfte der Einheit an seinem schwachen Schlagwurf zu arbeiten. Aus einem guten Sprungwurf wird mit gezieltem Training eine echte Waffe – aus einem schwachen Schlagwurf bestenfalls ein mittelmäßiger.
+
+### Schwächen nur beheben, wenn sie die Stärke blockieren
+Ein starker Kreisläufer mit schwacher Fangtechnik: Hier lohnt die Arbeit an der Schwäche, weil sie seine Stärke (Durchsetzung am Kreis) direkt behindert. Sein schwacher Distanzwurf dagegen ist irrelevant – das machen andere.
+
+### Schwächen durch das Team kompensieren
+Was der Einzelne nicht kann, fängt die Mannschaftsaufstellung auf. Der abwehrschwache Shooter bekommt in der Deckung einen Wechselpartner – das klassische Angriffs-/Abwehr-Wechselspiel ist gelebtes Malik-Prinzip.
+
+### Beobachten statt wünschen
+Stärken erkennt man nur durch genaues Hinschauen im Training und Spiel – nicht dadurch, dass man sich vorstellt, was ein Spieler idealerweise können sollte.
+
+---
+
+## Der Kerngedanke für Trainer
+
+> Die Aufgabe des Trainers ist nicht, aus jedem Spieler einen kompletten Spieler zu machen, sondern eine Mannschaft zu bauen, in der jede individuelle Stärke maximal wirkt.
+
+Praktischer Anknüpfungspunkt: Die Stärken-Abschnitte in den [[Spieler-Übersicht|Spielerprofilen]] sind genau dafür da — beim nächsten Positions- oder Trainingsplan zuerst dort nachschauen.
+
+Tags: #buch #management #führung #malik #handball #training #referenzbibliothek`
+},
+{
+  id: "Eberspächer_Mentales_Training",
+  title: "Mentales Training",
+  author: "Hans Eberspächer",
+  category: "handball",
+  icon: "🧠",
+  desc: "Aktivierung, Aufmerksamkeit, Visualisierung, Selbstgespräche; Anwendungsfälle C-Jugend",
+  md: `# Mentales Training — Das Handbuch für Trainer und Sportler
+
+**Autor:** Hans Eberspächer
+**Verlag:** Copress Sport
+**Edition:** 8. Auflage
+**Fokus:** Mentaltraining, Konzentration, Visualisierung, Wettkampfpsychologie
+
+---
+
+## Grundinformationen
+- **Klassiker** in der deutschsprachigen Sportpsychologie
+- **Wissenschaftlich fundiert, aber praktisch erreichbar** — nicht nur Theorie
+- **Für Trainer und Sportler:** Zahlreiche konkrete Techniken zum sofort Umsetzen
+- **Anwendbar auf alle Sportarten** — besonders für Wettkampsituationen relevant
+
+---
+
+## Key-Takeaways
+
+### 1. **Mentales Training ist nicht "Psyche"**
+- Oft Missverständnis: "Mental = Motivationsvortrag" oder "positive Gedanken"
+- Wirklichkeit: Mentales Training = gezieltes Training bestimmter kognitiver Fähigkeiten
+  - Konzentration
+  - Visualisierung
+  - Emotionsregulation
+  - Selbstgesprächs-Management
+  - Angst- und Druck-Management
+
+### 2. **Vier Säulen des Mentaltrainings**
+
+#### A) **Aktivierung (Arousal)**
+- Wie bekomme ich den Körper in den richtigen Aktivierungszustand?
+- Zu wenig: Spieler sind "nicht da"
+- Zu viel: Spieler sind fahrig, machen Fehler
+- **Optimales Level:** Sport-spezifisch (Handball: eher höher; Torwart: angepasst)
+- **Trainierbar durch:** Pre-Match-Routinen, Atemtechniken, Musik
+
+#### B) **Konzentration und Aufmerksamkeit**
+- Nicht "hart konzentrieren" — sondern die richtige *Fokus-Breite* wählen
+- **Drei Arten von Aufmerksamkeit:**
+  1. Breit-extern (Spielfeld überblicken)
+  2. Eng-extern (einen Gegner markieren)
+  3. Eng-intern (Selbstbeobachtung — "Wie läuft es mir gerade?")
+- **Häufiger Fehler:** Falscher Aufmerksamkeitsfokus in kritischen Momenten (z.B. auf Fehler fokussieren statt auf nächste Aktion)
+
+#### C) **Visualisierung**
+- **Nicht:** "Stell dir vor, du schießt ein Tor" (zu simpel)
+- **Sondern:**
+  - *Exakt* mental durchspielen: Ball, Gegner, Timing, Körpergefühl
+  - Nicht nur Erfolg visualisieren, auch **Probleme lösen** visualisieren
+  - "Wenn der Gegner so positioniert ist, mache ich X"
+  - **Im Gehirn:** Ähnliche neuronale Aktivierung wie bei echter Bewegung
+
+#### D) **Selbstgespräche und Selbstinstruktion**
+- Jeder Sportler hat innere Dialoge während des Spiels
+- **Optimales Selbstgespräch:**
+  - Positiv, aber realistisch (nicht "Ich bin der Beste", sondern "Das kann ich schaffen")
+  - Handlungsorientiert ("Jetzt fokussieren", nicht "Nicht danebenschießen")
+  - Kürzer (unter 3 Worte pro Gedanke — Zeit läuft!)
+
+### 3. **Wettkampfvorbereitung (Mental-Routinen)**
+- Jeder Top-Spieler hat eine Routine:
+  - Vor dem Spiel (z.B. Musik hören, spezifische Dehnungen)
+  - Vor dem Wurf (z.B. Atmen, Selbstgespräch, Blick auf Tor)
+  - Nach Fehlern (z.B. "Nächste Aktion", kurzer Reset)
+- Routine reduziert Angst und gibt Sicherheit
+
+### 4. **Umgang mit Druck und Angst**
+- **Angst ist normal** — auch Top-Spieler haben sie
+- **Trainierbar:**
+  - Angst reinterpretieren: "Das ist Aufregung, die mir hilft"
+  - Progressive Steigerung (Druck beim Training erhöhen, bevor es im Match kritisch wird)
+  - Atmen (Atemtechniken unter Belastung trainieren)
+
+---
+
+## Konkrete Anwendungsfälle für deine C-Jugend (Mädchen)
+
+### **Problem 1: "Spielerinnen sind nervös im Match"**
+
+**Diagnose:** Wahrscheinlich falscher Aktivierungszustand (zu viel Adrenalin, zu wenig Fokus)
+
+**Intervention:**
+- **Pre-Match-Routine** etablieren (5 Min. vor Spielstart):
+  - Gezieltes Aufwärmen mit Fokus
+  - "Ruhe-Atmen" (In-4, Halten-4, Aus-6, Halten-2)
+  - Ein persönliches Ritual (z.B. Handshake mit Trainer, bestimmtes Selbstgespräch)
+- **Im Spiel:** Nach Fehlern kurz "Reset" machen (tief atmen, nächste Aktion denken)
+
+### **Problem 2: "Spielerin lässt sich nach Fehler nicht erholen"**
+
+**Diagnose:** Falsches Selbstgespräch, zu viel interne Aufmerksamkeit
+
+**Intervention:**
+- Training im Training: Nach Fehler = externe Aufmerksamkeit (Spielfeld, nächster Gegner) — nicht interne ("Was habe ich falsch gemacht?")
+- **Trainingstechnik:** Bewusst Fehler provozieren, dann 10 Wiederholungen ohne Unterbrechung machen → Resilienz trainieren
+- **Selbstgespräch-Vorgabe:** "Nächste Aktion" oder "Attacke" (ein Wort, das zur nächsten Aufgabe führt)
+
+### **Problem 3: "Spielerin in Entscheidungssituationen blockt"**
+
+**Diagnose:** Wahrscheinlich zu enge interne Aufmerksamkeit ("Schaffe ich das?") statt externe ("Was mache ich?")
+
+**Intervention:**
+- **Visualisierungs-Training** (2–3x wöchentlich, 5 Min.):
+  - Spielerin sitzt/liegt, Augen zu
+  - "Stelle dir vor: Du stehst links, der Gegner kommt, und du machst X (z.B. schneller Pass in die Mitte)"
+  - **Exakt:** Ball fühlen, Timing, Körpergefühl, dann Erfolgserlebnis
+  - Variationen üben: "Was, wenn der Gegner anders positioniert ist?"
+
+### **Problem 4: "Spielerin ist zu passiv, auch wenn sie Zeit hat"**
+
+**Diagnose:** Aufmerksamkeitsfokus zu breit oder falsch
+
+**Intervention:**
+- Training zu "breit-externer" Aufmerksamkeit:
+  - 3v3 auf großem Feld, keine Zeitbegrenzung → Spielerin muss Überblick haben
+  - Trainer fragt: "Was siehst du? Wer ist offen?"
+  - Belohnung: nicht für Torerfolg, sondern für korrekte "Sicht"-Antwort
+
+---
+
+## Kritische Reflexion
+
+### **Stärken:**
+- Wissenschaftlich fundiert, aber sehr praktisch anwendbar
+- Viele konkrete Techniken, sofort einsetzbar
+- Die Einsicht, dass "Mental" trainierbar ist (nicht "angeboren") ist befreiend
+
+### **Herausforderungen bei C-Jugend:**
+- Mentales Training braucht **Kontinuität** — nicht einmalig
+- Manche Spielerinnen brauchen mehrere Versuche, bis sie einen Nutzen sehen
+- Trainer muss selbst mental stabil sein, um glaubhaft zu vermitteln
+
+### **Zeitaufwand:**
+- Richtig gemacht: 2–3 Min. pro Trainingseinheit (integriert in Aufwärmen)
+- Oder: 1–2x wöchentlich 10-Min.-Block
+
+---
+
+## Verlinkungen
+- Siehe auch: [[Memmert_König_Handballspiele_im_Kopf|Memmert/König]] (Wahrnehmung und Entscheidungen — kognitiver Unterbau des mentalen Trainings)
+- Siehe auch: [[Wagner_Rodic_Handball_TAKT|Wagner/Rodic]] (Routinen im Spielkontext trainieren)
+
+Tags: #Mentales-Training #C-Jugend #Fokus #Visualisierung #Psychologie`
+},
+{
+  id: "Memmert_König_Handballspiele_im_Kopf",
+  title: "Handballspiele werden im Kopf entschieden",
+  author: "Daniel Memmert, Stefan König",
+  category: "handball",
+  icon: "🧠",
+  desc: "Wahrnehmung, Antizipation, Kreativität; Spielformen statt Drill",
+  md: `# Handballspiele werden IM KOPF entschieden
+
+**Autoren:** Daniel Memmert, Stefan König
+**Verlag:** Meyer & Meyer
+**Fokus:** Kognitives Training, Kreativität und Spielintelligenz im Handball
+
+---
+
+## Grundinformationen
+- **Kernthese:** Sportliche Entscheidungen sind nicht primär physisch, sondern kognitiv. Trainingserfolg hängt davon ab, wie gut Spieler schnell und intelligent Spielsituationen erfassen und reagieren können.
+- **Zielgruppe:** Trainer im Amateur- und Leistungsbereich
+- **Ansatz:** Wissenschaftlich fundiert, praxisorientiert
+
+---
+
+## Key-Takeaways
+
+### 1. **Wahrnehmung vor Bewegung**
+- Die meisten Spieler "sehen das Spiel nicht" — sie reagieren blind auf Signale
+- Effektives Training muss Wahrnehmung trainieren, nicht nur Techniken drillen
+- Gute Spieler haben bessere Muster-Erkennungsfähigkeiten (pattern recognition)
+
+### 2. **Entscheidungsschnelligkeit als Trainingsziel**
+- Schnelle Entscheidungen entstehen durch visuelle Vorhersage ("anticipation")
+- Spieler müssen lernen, was die nächste Aktion des Gegners sein wird
+- Training durch Spielsituationen, nicht Isolation von Bewegungen
+
+### 3. **Kreativität kann trainiert werden**
+- Nicht nur "Regeln lernen" — auch "Möglichkeiten erkennen" trainieren
+- Variantenreichtum im Angriff ist Ergebnis kognitiven Trainings
+- Kreative Spieler brauchen *begrenzte* Rahmenvorgaben, nicht rigid definierte Spielzüge
+
+### 4. **Visuelle Suche und Aufmerksamkeit**
+- Wo schauen gute Spieler hin? Das Auge verrät die mentale Verarbeitung
+- Training muss Blickrichtung gezielt einbeziehen (wo ist die Falle?)
+- Tunnel-Vision ist trainierbar
+
+---
+
+## Konkrete Anwendungsfälle für deine C-Jugend (Mädchen)
+
+### **Spielsituationen statt Drill-Training**
+- ❌ Falsch: 15 Pässe ohne Gegner, dann Wurf
+- ✅ Richtig: 4v4 mit Fokus auf "Wer macht den nächsten Schritt?" (mit Augen trainieren)
+- **Umsetzung:** 2x pro Woche 10 Min. kleine Spielformen mit explizitem Auftrag: "Schau, bevor du passt — wo ist die Lücke?"
+
+### **Antizipations-Training**
+- Video-basiert: Spielsituationen zeigen, Ball abstoppen **bevor** er gespielt wird → "Was kommt jetzt?"
+- Live: Verteidiger ohne Ball — "Was wird der Angreifer tun?" → dann verteidigen
+- **Effekt bei C-Jugend:** Schnellere Reaktionen, weniger verschlafene Situationen
+
+### **Positionsspiel über Wahrnehmung**
+- Problem der C-Jugend oft: Sie wissen *was* zu tun ist, sehen es aber nicht rechtzeitig
+- Lösungsansatz: Position halten + "Umfeld lesen" trainieren
+- Beispiel 4-2-0: Nicht nur "du stehst links", sondern "wo ist die Lücke neben dir?" vor jedem Ballkontakt
+
+### **Variantentraining**
+- Nicht: "5 Spielzüge, alle Spieler kennen die Nummern"
+- Sondern: "Wenn Spieler X offen ist → Variante a; wenn Y offen ist → Variante b"
+- Das ist kognitives Training im Match-Kontext
+
+---
+
+## Kritische Reflexion
+- **Stärke:** Wissenschaftlich fundiert, widerlegt viele alte Trainingsmythen (wie "Drill macht den Meister")
+- **Herausforderung bei C-Jugend:** Erfordert geduldiges, wiederholtes Training — schnelle Spieler sehen den Nutzen nicht sofort
+- **Zeit-Investment:** Effektives Wahrnehmungstraining braucht Zeit; kann nicht "nebenher" erfolgen
+
+---
+
+## Verlinkungen
+- Siehe auch: [[Wagner_Rodic_Handball_TAKT|Wagner/Rodic: Handball TAKT]] (konkrete Spielsysteme für Positionsspiel)
+- Siehe auch: [[Eberspächer_Mentales_Training|Eberspächer: Mentales Training]] (Fokus und Konzentration trainieren)
+
+Tags: #Taktik #C-Jugend #Mentales-Training #Kreativität #Entscheidungsschnelligkeit`
+},
+{
+  id: "Wagner_Rodic_Handball_TAKT",
+  title: "Handball TAKT",
+  author: "Wagner, Rodic",
+  category: "handball",
+  icon: "🧠",
+  desc: "Spielnahes Training (Technik, Ausdauer, Kraft, Taktik), 60-Min-Strukturmuster, Periodisierung",
+  md: `# Handball TAKT — Moderne Methoden für Spielnahes Training
+
+**Autoren:** Wagner, Rodic
+**Verlag:** Meyer & Meyer
+**Fokus:** Trainingsmethoden für Technik, Ausdauer, Kraft, Taktik (TAKT-Konzept)
+
+---
+
+## Grundinformationen
+- **Kernthese:** Modernes Handball-Training muss alle vier Säulen (Technik, Ausdauer, Kraft, Taktik) **spielnah** integrieren, nicht als separate Trainingsblöcke
+- **TAKT-Modell:** Jede Trainingsstunde sollte Elemente aller vier Bereiche enthalten
+- **Zielgruppe:** Trainer aller Leistungsstufen, besonders Amateur- und Jugendtraining
+
+---
+
+## Key-Takeaways
+
+### 1. **Spielnahes Training als Grundprinzip**
+- **Nicht:** 10 Min. Aufwärmen (allgemein) → 20 Min. Technik-Drill → 20 Min. Ausdauer-Eins-gegen-Eins → 10 Min. Spiel
+- **Sondern:** Alles im Kontext des Spiels trainieren — der Ball ist Teil jeder Belastung
+- Beispiel: Ausdauer trainiert man durch 5-gegen-5-Spielformen, nicht durch Laufen ohne Ball
+
+### 2. **TAKT-Struktur einer Einheit**
+- **Technik:** Ballkontakt in realistischen Bedingungen (mit Gegnerdruck, Zeitdruck)
+- **Ausdauer:** Intermittente Belastung (wie im Match: Sprint → Trotting → Sprint)
+- **Kraft:** Explosive Bewegungen im Spielkontext (z.B. Sprungwurf nach Antritt)
+- **Taktik:** Positionsspiel, Übergänge, Gegenpressing
+
+### 3. **Intensität und Belastung gezielt steuern**
+- Spielnah trainiert heißt **nicht** immer "Vollbelastung"
+- Durch Feldgröße, Spieleranzahl und Regelmodifikationen kann Intensität präzise gesteuert werden
+- Beispiel: 3v3 auf halber Länge = hohe Technik, moderate Ausdauer; 5v5 auf Großfeld = mittlere Technik, hohe Ausdauer
+
+### 4. **Periodisierung im Jahresverlauf**
+- Nicht alle Bereiche gleich betonen — Fokus wechselt nach Saison und Zielen
+- Vorbereitungsphase: Kraft und Grundtechnik
+- Wettkampfphase: Taktik und spielnahe Ausdauer
+- Ausruhphase: Regeneration und individuelle Defizite
+
+---
+
+## Konkrete Anwendungsfälle für deine C-Jugend (Mädchen)
+
+### **Strukturmuster für 60-Min-Trainingseinheit**
+
+| Phase | Zeit | Fokus | Beispiel |
+|-------|------|-------|----------|
+| **Einstieg** | 5 Min. | Technik + Kraft (explosiv) | 2er-Passen mit Sprung (Rhythmus einstellen) |
+| **Erster Block** | 20 Min. | Haupttraining (spielnah) | 4v4 mit Fokus auf Positionsspiel + Wurf |
+| **Übergang** | 5 Min. | Aktive Erholung | Einfaches Passen, Dehnübungen |
+| **Zweiter Block** | 20 Min. | Ausdauer (spielnah) | 5v5 mit Regelvariation (z.B. alle Tore + 1 Abräumer) |
+| **Abschluss** | 10 Min. | Taktik/Spiel | Freies Spiel oder Torwurf-Wettbewerb |
+
+### **Wie TAKT in C-Jugend-Training konkret aussieht**
+
+**❌ Altes Modell (Isolation):**
+- Dienstag: Wurftechnik (ohne Gegner)
+- Mittwoch: Konditionstraining (Sprints)
+- Freitag: Spiel
+
+**✅ Neues Modell (TAKT-Spielnah):**
+- Dienstag: 4v4 mit Fokus "Wurf nach Antritt" (Kraft + Technik + Taktik)
+- Mittwoch: 5v5 mit Feldgröße-Variationen (Ausdauer + Entscheidungsschnelligkeit)
+- Freitag: freies 6v6-Spiel (alles zusammen)
+
+### **Spezifische Trainingsformen für C-Jugend-Probleme**
+
+| Problem | Trainingsform | Erklärung |
+|---------|---------------|-----------|
+| "Spielerinnen zu langsam am Wurf" | 4v4 auf 20×20m, Wurf erlaubt ab rechts der Mittellinie | Erzwingt schnelle Entscheidung + explosive Bewegung |
+| "Zu viele Ballverluste in Eröffnung" | 5v5, ersten 5m nach Torlinie für Angreifer Bonus-Punkt | Ruhiges Aufbauspiel trainieren unter moderatem Druck |
+| "Passive Verteidigung" | 4v4, Tor nur mit 2 Ballkontakten erlaubt | Erzwingt Bewegung und Ballannahme unter Druck |
+
+### **Periodisierung für die C-Jugend-Saison**
+
+- **Aug–Okt:** Kraft-Schwerpunkt (Technik + explosive Bewegung trainieren)
+- **Nov–Jan:** Ausdauer-Schwerpunkt (Spielnähe, aber höhere Intensität)
+- **Feb–Apr:** Taktik-Schwerpunkt (Systeme stabilisieren, volle Ballkontrolle)
+- **Mai–Juni:** Erhaltung + Individualtraining (Defizite schließen)
+
+---
+
+## Kritische Reflexion
+- **Stärke:** Praktisch orientiert, konkrete Trainingsformen, gut für Breiten-/Jugendtraining
+- **Schwäche:** Weniger Tiefgang bei individuellen Defiziten
+- **Für C-Jugend wichtig:** Trainer müssen flexibel bleiben — nicht jedes Kind profitiert gleich von jeder Form
+
+---
+
+## Verlinkungen
+- Siehe auch: [[Memmert_König_Handballspiele_im_Kopf|Memmert/König]] (warum Spielnähe funktioniert — die kognitiven Hintergründe)
+- Siehe auch: [[Verstegen_Das_CORE_Programm|Verstegen: CORE-Programm]] (Kraft-Elemente spezifisch trainieren)
+
+Tags: #Taktik #C-Jugend #Trainingsgestaltung #Spielnähe #Kraft`
+},
+{
+  id: "Verstegen_Das_CORE_Programm",
+  title: "Das CORE-Programm",
+  author: "Mark Verstegen",
+  category: "fitness",
+  icon: "💪",
+  desc: "Core-Stabilität, Ernährung, 3-Phasen-Plan zur Wettkampfvorbereitung",
+  md: `# Das CORE-Programm — Der revolutionäre Trainings- und Ernährungsplan
+
+**Autor:** Mark Verstegen
+**Verlag:** Südwest
+**Basis:** Fitnesstrainer der DFB-Nationalmannschaft
+**Fokus:** Core-Stabilität, funktionales Training, Ernährung für Athleten
+
+---
+
+## Grundinformationen
+- **Status:** Verstegen ist/war Fitnesstrainer der **Deutschen Nationalmannschaft** (Fußball)
+- **Philosophie:** Modernste Erkenntnisse der Sportphysiologie in praktische Programme
+- **Zielgruppe:** Ambitionierte Freizeitsportler bis Profis
+- **Besonderheit:** Verbindung von Training + Ernährung + Regeneration
+- **Relevanz für GYMRACE:** Hoch — viele Elemente direkt einsetzbar
+
+---
+
+## Key-Takeaways
+
+### 1. **Core ist nicht nur "Bauchmuskeln"**
+- **Häufiger Irrtum:** Core = Sixpack
+- **Wirklichkeit:** Core = alle Stabilisatoren von Becken bis Schultergürtel
+  - Tiefe Bauchmuskulatur (Transversus abdominis)
+  - Schräge (Obliquen)
+  - Rücken-Stabilisatoren (Multifidus, Erector Spinae)
+  - Hüft-Stabilisatoren (Gluteus medius, etc.)
+  - Zwerchfell und Beckenboden (oft vergessen!)
+
+### 2. **Core ist das "Kraftzentrum"**
+- Starker Core = bessere Kraftübertragung in Extremitäten
+- Beispiel: Ein Boxer mit schwachem Core kann nur 60% seiner Arm-Kraft nutzen
+- **GYMRACE-Implikation:** Row-Erg, Ski-Erg, Burpees — alles verlangt stabilen Core
+- **Faustregel:** "Kraft von oben und unten kann nur durch einen stabilen Core fließen"
+
+### 3. **Funktionsmodell (statt Isolation)**
+- **Nicht:** Core-Crunches isoliert trainieren
+- **Sondern:** Core-Stabilität in *funktionalen Bewegungen* trainieren
+  - Planks (statisch)
+  - Renegade Rows (dynamisch)
+  - Turkish Get-ups (komplex, multi-gelenk)
+  - Bird-Dogs (anti-Rotation)
+
+### 4. **Movement Quality vor Quantität**
+- Bewegungsqualität ist Verstegens zentrales Dogma
+- 10 perfekte Push-ups > 50 schlecht ausgeführte
+- **Training:** Immer mit Fokus auf:
+  - Richtige Ausrichtung (Wirbelsäule neutral)
+  - Kontinuierliche Körperspannung
+  - Volle Bewegungsamplitude
+  - Keine Kompensationsbewegungen
+
+### 5. **Ernährung als Trainingskomponente**
+- Training zerstört, Ernährung repariert + baut auf
+- **Core-Prinzipien:**
+  - Ausreichend Protein (1,6–2,2g pro kg Körpergewicht für Athleten)
+  - "Whole Foods" bevorzugt (nicht Supplements)
+  - Hydration kritisch (2–3% Dehydration = Performance-Drop)
+  - Timing: Post-Workout-Nutrition innerhalb 30–60 Min.
+
+### 6. **Regeneration als aktive Komponente**
+- Nicht "Rest" = komplett inaktiv
+- Sondern "Aktive Regeneration":
+  - Leichte Mobilität
+  - Foam Rolling
+  - Dehnen
+  - Gezielter leichter Ausdauer-Einsatz
+
+---
+
+## Konkrete Anwendungsfälle für GYMRACE-Training
+
+### **Phase 1: Mobilitäts- und Core-Fundament (Woche 1–2)**
+
+**Ziel:** Bewegungsmuster etablieren, Core-Aktivierung trainieren
+
+**Aufbau (3–4x pro Woche):**
+1. **Dynamisches Aufwärmen (5 Min.):**
+   - Arm-Circles
+   - Leg-Swings
+   - Cat-Cow-Flows
+   - Inchworms
+
+2. **Core-Fokus (15 Min., 3 Sätze à 10–15 Reps oder 30–45s Halten):**
+   - Dead-Bugs (anti-Extension)
+   - Bird-Dogs (anti-Rotation)
+   - Planks (statisch)
+   - Side-Planks mit Hip-Dips
+   - Reverse Sled-Pushes oder Crawls (wenn Equipment vorhanden, sonst Planks + Push-ups)
+
+3. **Funktionale Kraft (15 Min., 3 Sätze):**
+   - Push-ups (Fokus: volle Kontrolle, Core bleibt neutral)
+   - Goblet Squats oder Bodyweight Squats
+   - Lunges
+
+4. **Cooldown (5 Min.):**
+   - Dehnen (Hüften, Hamstrings, Brust)
+   - Fokus: Entspannung
+
+### **Phase 2: GYMRACE-spezifisches Core-Training (Woche 3–6)**
+
+**Ziel:** Core-Stabilität unter Belastung und Ermüdung trainieren
+
+#### **Row-Erg-Spezial-Session:**
+- Warm-up: 2 Min. easy Row
+- **Core-Drill vor Row:**
+  - Planks 45s
+  - Dead-Bugs 10 Reps
+  - Planks 45s
+- **Row-Set:** 5 Min. Row, Fokus auf Core-Stabilität (nicht nur Kraft!)
+- Wiederholen 2–3x mit kurzen Pausen
+
+#### **Ski-Erg-Spezial-Session:**
+- Warm-up: 2 Min. easy Ski
+- **Core unter Rotation trainieren:**
+  - Pallof Press (mit Widerstand oder nur Körpergewicht, seitwärts gegen "Drehmoment" drücken)
+  - Anti-Rotation Holds 30s pro Seite
+  - Ski-Erg 2 Min., Fokus auf stabiler Rumpf (nicht vom Kopf wackeln lassen!)
+- Wiederholen 3x
+
+#### **Bike-Erg-Spezial-Session:**
+- Bike erfordert Core für Stabilität auf dem Sitz
+- **Pre-Workout:**
+  - Single-Leg Deadlifts (3x5 pro Seite) — trainiert Hüft-Stabilität
+  - Lateral Lunges (3x8) — trainiert seitliche Stabilität
+- **Bike-Set:** 5 Min. Bike mit Fokus auf saubere Bewegung (nicht mit Oberkörper wippen)
+
+### **Phase 3: Integration (Woche 7–13, vor GYMRACE)**
+
+**Ziel:** Core-Kraft ist automatisiert, wird nur noch "unterhalten"
+
+- **2x pro Woche kurze Core-Slots (10 Min.):**
+  - Planks + Variationen (3 Sätze)
+  - Bird-Dogs oder Dead-Bugs (2 Sätze)
+  - Anti-Rotation Holds (2 Sätze)
+
+- **3x pro Woche GYMRACE-Geräte-Spezifiken:**
+  - Row-Erg oder Ski-Erg oder Bike-Erg + Kernbewegung
+
+### **Ernährungs-Implikationen für GYMRACE**
+
+Verstegen betont Ernährung stark. Für dein GYMRACE-Training:
+
+#### **Basis-Richtlinien:**
+- **Protein:** ~1,8g pro kg (als trainierende Person)
+- **Beispiel bei 80kg:** 144g Protein/Tag
+  - Morgens: Ei-Käse-Sandwich (20g)
+  - Mittags: Hähnchen + Reis (35g)
+  - Abends: Lachs + Kartoffeln (35g)
+  - Snacks (Quark, Nüsse, etc.): 54g
+
+- **Hydration:** Min. 2–3 Liter/Tag, mehr an Trainingstagen
+- **Kohlenhydrate (für Ausdauer):** 5–7g pro kg Körpergewicht (abhängig von Trainingsintensität)
+- **Fette:** ~0,5–1g pro kg (für Hormonhaushalt)
+
+#### **Pre-Workout (30–60 Min. vor Training):**
+- Leicht verdaulich: Banane, Riegel, Toast
+- Ziel: 20–30g KH + 5–10g Protein
+
+#### **Post-Workout (30 Min. nach Training):**
+- Zeitfenster ist real: Muskulatur kann jetzt effektiv reparieren
+- Beispiel: Whey-Shake (25g Protein) + Reis-Kuchen (40g KH)
+
+---
+
+## Kritische Reflexion
+
+### **Stärken:**
+- Umfassend: Training + Ernährung + Regeneration in einem System
+- Wissenschaftlich fundiert (DFB-Level)
+- Praktisch orientiert — konkrete Programme, nicht nur Theorie
+- Movement Quality als Dogma ist richtig und schützt vor Verletzungen
+
+### **Herausforderungen:**
+- **Detaillierung kann überfordern:** So viele Varianten möglich — wo anfangen?
+- **Ernährung:** Kann perfektionistisch wirken — Realität: "90% richtig" reicht für gute Ergebnisse
+- **Individualisierung:** Nicht jeder reagiert gleich auf Trainingsreize; Buch kann das nur bedingt abdecken
+
+### **Für GYMRACE besonders wertvoll:**
+- Core-Fundament = Basis für alle GYMRACE-Bewegungen
+- Ernährung + Training + Recovery = ganzheitlicher Ansatz
+- Progressive Periodisierung passt perfekt zu 13-Wochen-GYMRACE-Vorbereitung
+
+---
+
+## Verlinkungen
+- Siehe auch: [[Kafka_Functional_Fitness_ohne_Geräte|Kafka: Functional Fitness]] (ähnliche Philosophie, aber ohne Ernährungs-Fokus)
+- Siehe auch: [[Wagner_Rodic_Handball_TAKT|Wagner/Rodic: Handball TAKT]] (wie man Kraft spielnah trainiert)
+
+Tags: #core #Eigentraining #GYMRACE #Kraft #Stabilität #Prävention`
+},
+{
+  id: "Kafka_Functional_Fitness_ohne_Geräte",
+  title: "Functional Fitness ohne Geräte",
+  author: "Björn Kafka",
+  category: "fitness",
+  icon: "💪",
+  desc: "Bodyweight-Training, Progressionen, 4-Wochen-Block",
+  md: `# Functional Fitness ohne Geräte
+
+**Autor:** Björn Kafka
+**Verlag:** Delius Klasing
+**Fokus:** Bodyweight-Training, funktionale Kraft, alltagsrelevante Fitness
+
+---
+
+## Grundinformationen
+- **Kernkonzept:** "Funktional" = Kraft trainieren, die im echten Leben (und Sport) anwendbar ist
+- **Ohne Geräte:** Nur Körpergewicht, evtl. minimale Equipment (Stuhl, Wand)
+- **Zielgruppe:** Anfänger bis Fortgeschrittene, die ohne Fitnessstudio trainieren
+- **Relevant für GYMRACE:** Viele GYMRACE-Bewegungen sind Bodyweight-basiert
+
+---
+
+## Key-Takeaways
+
+### 1. **Was ist "Funktional"?**
+- **Nicht funktional:** Bizeps-Curls isoliert (Bewegung hat keine Alltags-Relevanz)
+- **Funktional:**
+  - Push-ups (Körper vom Boden hochdrücken)
+  - Squats (aufstehen, hinsetzen)
+  - Planks (Körperspannung halten)
+  - Lunges (Schritte unter Last)
+- **Kern-Idee:** Mehrgelenk-Bewegungen, die stabilisieren + bewegen
+
+### 2. **Vier Säulen von Functional Fitness**
+
+#### A) **Push-Kraft (Drücken)**
+- Bewegungen: Push-ups, Pike-ups, Handstand-Hold
+- Muskulatur: Brust, Schultern, Trizeps, Core
+- **GYMRACE-Relevanz:** Hoch (viele Push-Komponenten)
+
+#### B) **Pull-Kraft (Ziehen)**
+- Bewegungen: Pull-ups, Inverted Rows, Reverse Push-ups
+- Muskulatur: Rücken, Lat, Bizeps
+- **GYMRACE-Relevanz:** Mittel (bei Erg-Bewegungen relevant)
+
+#### C) **Bein-Kraft (Unterkörper)**
+- Bewegungen: Squats, Lunges, Single-Leg-Exercises, Jump-Squats
+- Muskulatur: Quads, Glutes, Hamstrings, Adduktoren
+- **GYMRACE-Relevanz:** Hoch (Runner/Skier brauchen starke Beine)
+
+#### D) **Core und Stabilität**
+- Bewegungen: Planks, Side-Planks, Dead-Bugs, Bird-Dogs
+- Muskulatur: Tiefe Bauchmuskulatur, Rücken-Stabilisatoren, Hüft-Stabilisatoren
+- **GYMRACE-Relevanz:** Sehr Hoch (alle Geräte brauchen stabilen Core)
+
+### 3. **Progressionsprinzip**
+- Anfänger: Variationen mit weniger Widerstand (z.B. Wand-Push-ups)
+- Mittelstufe: Normale Varianten (z.B. Boden-Push-ups)
+- Fortgeschrittene: Erschwerte Varianten (z.B. One-Arm Push-ups, Archer Push-ups)
+- **Trick:** Mit Hebellänge spielen, nicht nur mit Wiederholungen
+
+### 4. **Trainingsmethoden**
+- **Pyramiden:** 1 Rep, 2 Reps, ..., 10 Reps, 9 Reps, ..., 1 Rep
+- **EMOM (Every Minute on the Minute):** Jede Minute X Reps, Rest = Erholung
+- **Tabata-Stil:** 20s Arbeit, 10s Pause, 8 Runden
+- **Density Training:** In fester Zeit so viele Reps wie möglich
+
+---
+
+## Konkrete Anwendungsfälle für GYMRACE-Training
+
+### **GYMRACE-relevante Bewegungen aus Kafka**
+
+| GYMRACE-Event | Functional-Fitness-Drills | Trainingsziel |
+|---------------|--------------------------|---------------|
+| Row-Erg | Inverted Rows, Reverse Push-ups | Pull-Kraft + Rücken |
+| Ski-Erg | Plank + Shoulder-Press-Bewegungen, Single-Arm Work | Core-Stabilität + Push |
+| Bike-Erg | Jump-Squats, Lunges, Single-Leg-Squats | Bein-Explosive + Ausdauer |
+| Burpees | Push-ups + Squats kombiniert | Total-Body-Power |
+
+### **Sample-Trainingsplan: 4-Wochen-Block für GYMRACE**
+
+**Ziel:** Funktionale Kraft aufbauen, spezifisch für GYMRACE-Bewegungen
+
+**Struktur:** 3x pro Woche, jeweils 30–45 Min.
+
+#### **Woche 1–2: Grundlagen (3–4 Sätze, 8–12 Reps)**
+- **Tag 1 (Push-Fokus):**
+  - Push-ups 4x8
+  - Pike-ups 3x10
+  - Planks 3x45s
+
+- **Tag 2 (Bein-Fokus):**
+  - Squats 4x12
+  - Lunges (alternating) 3x10
+  - Jump-Squats 3x8
+
+- **Tag 3 (Pull + Core):**
+  - Inverted Rows 3x8
+  - Reverse Push-ups 3x8
+  - Side-Planks 3x30s (pro Seite)
+
+#### **Woche 3–4: Intensität (Tabata / EMOM)**
+- **Tag 1:** 20s Push-ups, 10s Pause × 8 Runden → Rest 2 Min. → 20s Squats × 8
+- **Tag 2:** EMOM 12 Min.: Minute 1–4: 5 Push-ups + 5 Squats, Minute 5–8: Rest, Minute 9–12: Repeat
+- **Tag 3:** Pyramiden-Komplexe (z.B. 1-2-3-4-5-4-3-2-1 Push-ups + Squats kombiniert)
+
+---
+
+## Kritische Reflexion
+
+### **Stärken:**
+- Sehr praktisch, keine Ausreden ("Ich habe kein Gym")
+- Progressionen sind klar und testbar
+- Minimalismus in der Philosophie (weniger Equipment = weniger Ablenkung)
+
+### **Herausforderungen:**
+- **Progression braucht Kreativität:** Irgendwann sind normale Push-ups zu leicht — dann braucht es Hebel-Tricks oder Tempo-Variationen
+- **Für pure Kraftgewinne:** Bodyweight hat Grenzen (Spitzensportler brauchen irgendwann Gewichte)
+- **Verletzungsrisiko:** Ohne Anleitung können Anfänger schlecht die Form treffen
+
+### **Für GYMRACE besonders wertvoll:**
+- GYMRACE braucht vielseitige Kraft, nicht Spezial-Kraft
+- Kafka + Verstegen (Core) = solides Fundament für GYMRACE
+
+---
+
+## Verlinkungen
+- Siehe auch: [[Verstegen_Das_CORE_Programm|Verstegen: CORE-Programm]] (spezialisierte Core-Kraft, Vertiefung)
+- Siehe auch: [[Wagner_Rodic_Handball_TAKT|Wagner/Rodic]] (wie man Kraft spielnah in Handball integriert)
+
+Tags: #functional-fitness #Eigentraining #GYMRACE #Kraft #Mobilität`
+},
+{
+  id: "Zitate-Sammlung",
+  title: "Zitate-Sammlung",
+  author: "Lernen, Führung, Haltung",
+  category: "zitate",
+  icon: "❝",
+  desc: "Gesammelte Zitate zu Lernen, Führung und Haltung",
+  md: `# Zitate-Sammlung
+
+Gesammelte Zitate zu Lernen, Führung und Haltung. Neue Zitate einfach unten in der passenden Rubrik ergänzen.
+
+## Lernen & Denken
+
+- Zum Lernen ist niemand zu alt. (Sprichwort)
+- Man lernt so viel, wenn man still ist und zuhört. — Sylvia Plath
+- Tatsachen hören nicht auf zu existieren, nur weil sie ignoriert werden. — Aldous Huxley
+- Probleme kann man niemals mit derselben Denkweise lösen, durch die sie entstanden sind. — Albert Einstein
+- Phantasie ist wichtiger als Wissen, denn Wissen ist begrenzt. — Albert Einstein
+- Die reinste Form des Wahnsinns ist es, alles beim Alten zu belassen und gleichzeitig zu hoffen, dass sich etwas ändert. — Albert Einstein
+
+## Führung & Zusammenarbeit
+
+- Wer führen will, der muss führen.
+- Wer Macht hat und nichts macht, der hat keine Macht. — Gregor Bonin
+- Verlässlichkeit und Verbindlichkeit sind unbedingte Voraussetzung für eine erfolgreiche Zusammenarbeit. — Gregor Bonin
+
+## Haltung & Glück
+
+- Glück ist meistens nur ein Sammelname für Tüchtigkeit, Klugheit, Fleiß und Beharrlichkeit. — Charles F. Kettering
+- Die einzigen wirklichen Feinde eines Menschen sind seine eigenen negativen Gedanken. — Albert Einstein
+- Versuche nicht ein erfolgreicher, sondern ein wertvoller Mensch zu sein. — Albert Einstein
+- Auf Dauer nimmt die Seele die Farben Deiner Gedanken an. — Marc Aurel
+- Halte Dich von negativen Menschen fern. Sie haben ein Problem für jede Lösung. — Albert Einstein
+- Das Leben ist wie Fahrrad fahren: Um die Balance zu halten, muss man in Bewegung bleiben. — Albert Einstein
+- Wenn Du ein glückliches Leben willst, verbinde es mit einem Ziel, nicht mit Menschen oder Dingen. — Albert Einstein
+
+---
+Verwandt: [[Malik - Führen Leisten Leben]], [[Drucker - Managementphilosophie]]
+
+Tags: #zitate #führung #lernen`
+}
+];
+
+/* ============================================================
+   Markdown-Renderer (Untermenge: Überschriften, Listen, Tabellen,
+   Zitate, Bold/Italic/Code, Wiki-Links, Checkboxen, Tag-Zeilen)
+   ============================================================ */
+function esc(s) {
+  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+function wikiLink(target, label) {
+  target = target.trim();
+  if (target === "Referenzbibliothek_Index") {
+    return '<a class="wiki" onclick="go(null)">' + esc(label || "Referenzbibliothek Index") + '</a>';
+  }
+  const note = NOTES.find(n => n.id === target);
+  if (note) {
+    return '<a class="wiki" onclick="go(\'' + note.id.replace(/'/g, "\\'") + '\')">' + esc(label || note.title) + '</a>';
+  }
+  return '<span class="wiki-dead" title="Notiz außerhalb der Bibliothek: ' + esc(target) + '">' + esc(label || target) + '</span>';
+}
+
+function inline(s) {
+  s = esc(s);
+  s = s.replace(/`([^`]+)`/g, "<code>$1</code>");
+  s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+  s = s.replace(/\*([^*]+)\*/g, "<em>$1</em>");
+  s = s.replace(/\[\[([^\]|]+)\|([^\]]+)\]\]/g, (m, t, l) => wikiLink(t, l));
+  s = s.replace(/\[\[([^\]]+)\]\]/g, (m, t) => wikiLink(t, null));
+  s = s.replace(/\[([^\]]+)\]\((https?:[^)]+)\)/g, '<a class="ext" href="$2" target="_blank" rel="noopener">$1</a>');
+  return s;
+}
+
+function isTagLine(line) {
+  return /^(Tags:\s*)?(#[^\s#]+)(\s+#[^\s#]+)*\s*$/.test(line.trim()) && line.trim().startsWith("Tags:") || /^(#[^\s#]+)(\s+#[^\s#]+)+\s*$/.test(line.trim());
+}
+
+function renderMd(md) {
+  const lines = md.split("\n");
+  let html = "";
+  let i = 0;
+  let para = [];
+  const listStack = []; // {type, indent}
+
+  function flushPara() {
+    if (para.length) {
+      html += "<p>" + para.map(inline).join("<br>") + "</p>";
+      para = [];
+    }
+  }
+  function closeLists(indent) {
+    while (listStack.length && (indent === undefined || listStack[listStack.length - 1].indent >= indent)) {
+      html += listStack.pop().type === "ul" ? "</ul>" : "</ol>";
+      if (indent === undefined) continue;
+      if (!listStack.length || listStack[listStack.length - 1].indent < indent) break;
+    }
+    if (indent === undefined) listStack.length = 0;
+  }
+
+  while (i < lines.length) {
+    const raw = lines[i];
+    const line = raw.replace(/\s+$/, "");
+    const trimmed = line.trim();
+
+    // Leerzeile
+    if (trimmed === "") { flushPara(); closeLists(0); i++; continue; }
+
+    // Überschrift
+    const h = trimmed.match(/^(#{1,6})\s+(.*)$/);
+    if (h) {
+      flushPara(); closeLists(0);
+      const lvl = h[1].length;
+      html += "<h" + lvl + ">" + inline(h[2]) + "</h" + lvl + ">";
+      i++; continue;
+    }
+
+    // Horizontale Linie
+    if (/^-{3,}$/.test(trimmed)) { flushPara(); closeLists(0); html += "<hr>"; i++; continue; }
+
+    // Tag-Zeile
+    if (isTagLine(trimmed)) {
+      flushPara(); closeLists(0);
+      const tags = trimmed.replace(/^Tags:\s*/i, "").split(/\s+/).filter(t => t.startsWith("#"));
+      html += '<div class="tagline">' + tags.map(t => '<span class="tag-chip">' + esc(t) + "</span>").join("") + "</div>";
+      i++; continue;
+    }
+
+    // Blockquote
+    if (trimmed.startsWith(">")) {
+      flushPara(); closeLists(0);
+      const q = [];
+      while (i < lines.length && lines[i].trim().startsWith(">")) {
+        q.push(lines[i].trim().replace(/^>\s?/, ""));
+        i++;
+      }
+      html += "<blockquote>" + q.map(inline).join("<br>") + "</blockquote>";
+      continue;
+    }
+
+    // Tabelle
+    if (trimmed.startsWith("|") && i + 1 < lines.length && /^\|[\s:|-]+\|?$/.test(lines[i + 1].trim())) {
+      flushPara(); closeLists(0);
+      const headCells = trimmed.split("|").slice(1, -1).map(c => c.trim());
+      let t = '<div class="table-wrap"><table><thead><tr>' + headCells.map(c => "<th>" + inline(c) + "</th>").join("") + "</tr></thead><tbody>";
+      i += 2;
+      while (i < lines.length && lines[i].trim().startsWith("|")) {
+        const cells = lines[i].trim().split("|").slice(1, -1).map(c => c.trim());
+        t += "<tr>" + cells.map(c => "<td>" + inline(c) + "</td>").join("") + "</tr>";
+        i++;
+      }
+      html += t + "</tbody></table></div>";
+      continue;
+    }
+
+    // Listen (ul/ol, verschachtelt über Einrückung)
+    const li = line.match(/^(\s*)([-*]|\d+\.)\s+(.*)$/);
+    if (li) {
+      flushPara();
+      const indent = li[1].length;
+      const type = /^\d+\.$/.test(li[2]) ? "ol" : "ul";
+      let content = li[3];
+
+      while (listStack.length && listStack[listStack.length - 1].indent > indent) {
+        html += listStack.pop().type === "ul" ? "</ul>" : "</ol>";
+      }
+      if (!listStack.length || listStack[listStack.length - 1].indent < indent) {
+        listStack.push({ type, indent });
+        html += type === "ul" ? "<ul>" : "<ol>";
+      } else if (listStack[listStack.length - 1].type !== type) {
+        html += listStack.pop().type === "ul" ? "</ul>" : "</ol>";
+        listStack.push({ type, indent });
+        html += type === "ul" ? "<ul>" : "<ol>";
+      }
+
+      const cb = content.match(/^\[( |x|X)\]\s+(.*)$/);
+      if (cb) {
+        html += '<li class="checkbox-li"><input type="checkbox" disabled' + (cb[1].toLowerCase() === "x" ? " checked" : "") + "> " + inline(cb[2]) + "</li>";
+      } else {
+        html += "<li>" + inline(content) + "</li>";
+      }
+      i++; continue;
+    }
+
+    // Normale Textzeile
+    closeLists(0);
+    para.push(trimmed);
+    i++;
+  }
+  flushPara(); closeLists();
+  return html;
+}
+
+/* ============================================================
+   App: Navigation, Sidebar, Suche, Theme
+   ============================================================ */
+const $main = document.getElementById("main");
+const $sidebar = document.getElementById("sidebar");
+const $search = document.getElementById("search");
+let currentId = null;
+
+function catOf(id) { return CATEGORIES.find(c => c.id === id); }
+
+function renderSidebar() {
+  let h = "";
+  for (const cat of CATEGORIES) {
+    const notes = NOTES.filter(n => n.category === cat.id);
+    if (!notes.length) continue;
+    h += '<div class="cat"><div class="cat-title">' + cat.icon + " " + esc(cat.label) + "</div>";
+    for (const n of notes) {
+      h += '<a class="' + (n.id === currentId ? "active" : "") + '" onclick="go(\'' + n.id.replace(/'/g, "\\'") + '\')">' +
+           esc(n.title) + '<span class="author">' + esc(n.author) + "</span></a>";
+    }
+    h += "</div>";
+  }
+  $sidebar.innerHTML = h;
+}
+
+function renderHome() {
+  let h = '<p class="home-intro">Buchnotizen und Zitate aus dem Second Brain — Stand 23.07.2026, ' + NOTES.length + " Notizen.</p>";
+  for (const cat of CATEGORIES) {
+    const notes = NOTES.filter(n => n.category === cat.id);
+    if (!notes.length) continue;
+    h += '<section class="cat-section"><h2>' + cat.icon + " " + esc(cat.label) + '</h2><div class="card-grid">';
+    for (const n of notes) {
+      h += '<div class="card" onclick="go(\'' + n.id.replace(/'/g, "\\'") + '\')">' +
+           '<span class="icon">' + n.icon + "</span>" +
+           "<h3>" + esc(n.title) + "</h3>" +
+           '<div class="author">' + esc(n.author) + "</div>" +
+           "<p>" + esc(n.desc) + "</p></div>";
+    }
+    h += "</div></section>";
+  }
+  $main.innerHTML = h;
+}
+
+function renderNote(note) {
+  $main.innerHTML =
+    '<a class="backlink" onclick="go(null)">← Zur Übersicht</a>' +
+    "<article>" + renderMd(note.md) + "</article>";
+}
+
+function go(id) {
+  currentId = id;
+  $search.value = "";
+  if (id === null) {
+    renderHome();
+  } else {
+    const note = NOTES.find(n => n.id === id);
+    if (note) renderNote(note); else renderHome();
+  }
+  renderSidebar();
+  window.scrollTo(0, 0);
+}
+
+/* ---------- Suche ---------- */
+function highlight(text, q) {
+  const idx = text.toLowerCase().indexOf(q.toLowerCase());
+  if (idx < 0) return null;
+  const start = Math.max(0, idx - 60);
+  const end = Math.min(text.length, idx + q.length + 90);
+  let snip = (start > 0 ? "… " : "") + text.slice(start, end) + (end < text.length ? " …" : "");
+  snip = esc(snip).replace(new RegExp("(" + q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ")", "ig"), "<mark>$1</mark>");
+  return snip;
+}
+
+function doSearch(q) {
+  q = q.trim();
+  if (q.length < 2) { go(currentId); return; }
+  const results = [];
+  for (const n of NOTES) {
+    const plain = n.md.replace(/[#*`>|]/g, "").replace(/\[\[([^\]|]+)\|([^\]]+)\]\]/g, "$2").replace(/\[\[([^\]]+)\]\]/g, "$1");
+    const hay = (n.title + " " + n.author + " " + plain);
+    const snippet = highlight(hay, q);
+    if (snippet) results.push({ n, snippet });
+  }
+  let h = "<h2 style='margin-bottom:14px'>Suchergebnisse für „" + esc(q) + "“ (" + results.length + ")</h2>";
+  if (!results.length) {
+    h += '<p class="no-results">Keine Treffer. Tipp: Nach Autor, Thema oder Stichwort suchen (z.B. „Core", „Visualisierung", „Stärken").</p>';
+  } else {
+    for (const r of results) {
+      h += '<div class="result" onclick="go(\'' + r.n.id.replace(/'/g, "\\'") + '\')"><h3>' + r.n.icon + " " + esc(r.n.title) +
+           ' <span style="font-weight:normal;color:var(--text-soft);font-size:.85rem">— ' + esc(r.n.author) + "</span></h3>" +
+           '<div class="snippet">' + r.snippet + "</div></div>";
+    }
+  }
+  $main.innerHTML = h;
+}
+
+$search.addEventListener("input", () => doSearch($search.value));
+
+/* ---------- Theme ---------- */
+const themeBtn = document.getElementById("themeBtn");
+function applyTheme(t) {
+  document.documentElement.setAttribute("data-theme", t);
+  localStorage.setItem("refbib-theme", t);
+}
+themeBtn.addEventListener("click", () => {
+  const cur = document.documentElement.getAttribute("data-theme") || "light";
+  applyTheme(cur === "light" ? "dark" : "light");
+});
+applyTheme(localStorage.getItem("refbib-theme") ||
+  (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+
+/* ---------- Start ---------- */
+go(null);
+</script>
+</body>
+</html>
